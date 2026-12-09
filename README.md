@@ -1,229 +1,152 @@
 # InfraPulse
 
-**A MERN-based infrastructure monitoring platform — built as a solo engineering project.**
+**An infrastructure monitoring platform built as a solo engineering project to explore full-stack development, backend engineering, and DevOps.**
 
-InfraPulse is planned as a centralized platform for monitoring servers, collecting system metrics, reviewing resource usage, tracking availability, and managing infrastructure alerts from one dashboard.
+<p align="left">
+  <img src="https://img.shields.io/badge/status-in%20development-blue" alt="Project status: in development" />
+  <img src="https://img.shields.io/badge/project-solo%20engineering-7c3aed" alt="Solo engineering project" />
+  <img src="https://img.shields.io/badge/architecture-modular%20monolith-0f766e" alt="Modular monolith architecture" />
+</p>
 
-> **Project status: Planning / foundation stage.** The repository currently contains this README only. The product capabilities and architecture below describe the intended design; they are not claims that the application has already been implemented.
+InfraPulse is being designed as a centralized platform for monitoring servers from one dashboard. A lightweight agent will collect system metrics from monitored machines and send them to a backend API, where the data can be validated, stored, analyzed, and presented.
+
+> **Development status:** Early development. The project scope and high-level architecture are defined. Backend implementation is the current focus. The features described below are planned capabilities, not claims of a completed product.
 
 ---
 
-## Overview
+## The problem
 
-When infrastructure contains multiple servers, checking each machine individually makes it harder to understand overall health and spot problems early.
+When infrastructure is spread across multiple servers, checking each machine separately makes it harder to understand overall health and identify issues early.
 
 InfraPulse aims to provide one place to answer questions such as:
 
-- Which servers are reporting, delayed, or offline?
+- Which servers are online, delayed, or offline?
 - How much CPU, memory, and disk capacity is each server using?
-- What network traffic is being observed?
+- What network activity is being observed?
 - When did a server last report metrics?
 - Which resource thresholds have been exceeded?
-- What alerts or availability incidents occurred previously?
+- What alerts or availability incidents occurred?
 
-The goal is to build a practical monitoring system while understanding the engineering behind the frontend, backend, monitoring agent, database, deployment pipeline, and runtime operations.
+## Planned capabilities
 
-## Product goals
+The initial release will focus on a manageable MVP:
 
-1. Register and manage monitored servers.
-2. Collect CPU, memory, disk, and network metrics through a lightweight agent.
-3. Authenticate agents and securely ingest metric data.
-4. Store and query historical metrics.
-5. Visualize server health and resource usage in a web dashboard.
-6. Detect availability changes and configurable threshold violations.
-7. Generate and manage alerts.
-8. Progressively containerize, automate, deploy, and observe the platform.
+| Area | Planned capability |
+| --- | --- |
+| Authentication | User registration and login |
+| Server management | Register and manage monitored servers |
+| Monitoring agent | Collect CPU, memory, disk, and network metrics |
+| Agent security | Identify and authenticate monitoring agents |
+| Metric ingestion | Receive and validate agent data through an API |
+| Metric storage | Store and query historical metrics |
+| Dashboard | View server health and resource usage |
+| Availability | Detect delayed reports and offline servers |
+| Alerts | Evaluate thresholds and manage alerts |
 
-The initial release will stay focused on a manageable MVP rather than introducing every possible monitoring feature at once.
+## Architecture
 
-## Planned architecture
-
-InfraPulse is intended to have three main components:
-
-| Component | Responsibility | Planned technology |
-|---|---|---|
-| Dashboard | Authentication, server management, charts, status, and alerts | React |
-| Backend API | Users, servers, agents, metric ingestion, storage, and alert evaluation | Node.js, Express.js |
-| Monitoring agent | Collects operating-system metrics and sends them to the API | Node.js |
-
-MongoDB is the planned database. The central backend will begin as a **modular monolith**: one deployable application with clear internal modules. The monitoring agent will be a separate program because it runs on the machines being monitored.
-
-### High-level data flow
+The backend is planned as a **modular monolith**: one deployable API with clearly separated internal modules. The monitoring agent will be a separate Node.js program because it runs on the machines being monitored.
 
 ```mermaid
 flowchart LR
     U[User] --> UI[React Dashboard]
-    UI <--> API[Express / Node.js API]
+    UI <--> API[Node.js / Express API]
     API <--> DB[(MongoDB)]
-    S[Monitored Server] --> AG[Node.js Monitoring Agent]
-    AG -->|Authenticated metrics over HTTPS| API
-    API --> AE[Alert Evaluation]
-    AE --> DB
+
+    HOST[Monitored Server] --> AGENT[Node.js Monitoring Agent]
+    AGENT -->|Authenticated metrics over HTTPS| API
+
+    API --> ALERT[Alert Evaluation]
+    ALERT --> DB
     API -->|Server status and metric history| UI
 ```
 
-This is the intended system flow, not a diagram of a currently deployed system.
+This diagram represents the intended system design, not a currently deployed implementation.
 
-## Initial MVP scope
+## Planned technology stack
 
-| ID | Feature | Planned capability |
-|---|---|---|
-| F01 | Authentication | User registration and login |
-| F02 | Dashboard | Centralized infrastructure overview |
-| F03 | Server Registration | Add and manage monitored servers |
-| F04 | Agent Registration | Identify and authenticate monitoring agents |
-| F05 | Metric Collection | Collect CPU, RAM, disk, and network statistics |
-| F06 | Metric Ingestion | Receive and validate agent data |
-| F07 | Metric Storage | Store monitoring history in MongoDB |
-| F08 | Server Details | View individual server information and metrics |
-| F09 | Alert Management | Detect threshold violations and manage alerts |
-| F10 | Server Availability | Identify reporting, delayed, and offline servers |
+| Layer | Technology | Responsibility |
+| --- | --- | --- |
+| Frontend | React | Monitoring dashboard and user interface |
+| Backend | Node.js, Express.js | REST API, request handling, and application logic |
+| Database | MongoDB, Mongoose | Users, servers, agents, metrics, and alerts |
+| Monitoring agent | Node.js | Collect system metrics and report them to the API |
+| Version control | Git, GitHub | Source control and project history |
+| Containers | Docker, Docker Compose | Reproducible development and deployment |
+| CI/CD | GitHub Actions | Automated checks and delivery |
+| Infrastructure | Linux, Nginx, AWS | Runtime environment and deployment |
+| Orchestration | Kubernetes | Container orchestration (later stage) |
+| Observability | Prometheus, Grafana | Observing the InfraPulse platform itself |
 
-## Technology direction
+Technologies will be introduced when the project reaches the stage where they solve a real problem. The initial architecture intentionally avoids premature microservices, message brokers, and unnecessary infrastructure.
 
-### Application stack
+## Engineering focus
 
-- **MongoDB** — planned document database for users, servers, metrics, agents, and alerts.
-- **Express.js** — planned REST API and backend middleware.
-- **React.js** — planned dashboard interface and monitoring visualizations.
-- **Node.js** — planned backend and monitoring-agent runtime.
+InfraPulse is also a structured, hands-on learning project. Development will focus on understanding the engineering behind each component:
 
-### DevOps and operations roadmap
+- JavaScript fundamentals, asynchronous programming, and Node.js internals
+- HTTP, REST API design, Express middleware, and request lifecycles
+- Authentication, authorization, validation, and application security
+- MongoDB data modeling, indexes, queries, and aggregation
+- React components, state, hooks, routing, and API integration
+- Linux system information, metric collection, scheduling, and heartbeats
+- Testing, debugging, logging, and failure handling
+- Docker, CI/CD, deployment, and infrastructure operations
+- System architecture, data flow, control flow, and engineering trade-offs
 
-These technologies are intended to be introduced progressively when the project reaches the relevant stage:
+## Development progress
 
-- Linux and shell fundamentals
-- Git and GitHub
-- Docker and Docker Compose
-- GitHub Actions and CI/CD
-- Kubernetes
-- AWS
-- Nginx
-- Prometheus and Grafana for observing the InfraPulse platform itself
-- Logging, health checks, backup, recovery, and deployment rollback
+Progress is tracked conservatively. A feature will be marked complete only after it has been implemented and verified.
 
-Redis, message brokers, and microservices are not part of the initial architecture. They will only be considered if a demonstrated requirement justifies the added complexity.
+- [x] Repository initialized
+- [x] Initial project scope and MVP defined
+- [x] High-level architecture and technology direction defined
+- [ ] Backend foundation
+- [ ] Database connection and data models
+- [ ] Authentication and authorization
+- [ ] Server and agent registration
+- [ ] Monitoring agent and metric collection
+- [ ] Metric ingestion and storage
+- [ ] React dashboard
+- [ ] Availability detection and alerts
+- [ ] Automated tests and CI pipeline
+- [ ] Containerized deployment
+- [ ] Cloud deployment and platform observability
 
-## Security principles
+**Current focus:** Building the backend foundation and understanding the Node.js and Express application lifecycle.
 
-Security is part of the design from the beginning. Planned safeguards include:
+## Planned repository layout
 
-- Hash user passwords securely.
-- Keep authentication and authorization checks separate.
-- Give each monitoring agent a server-specific credential.
-- Store agent credentials securely; never return them in dashboard responses.
-- Support credential revocation and replacement.
-- Use HTTPS for deployed agent communication.
-- Validate incoming metric payloads and apply suitable API rate limits.
-- Enforce ownership checks so users can access only their own server records.
-- Keep secrets and production connection strings out of Git.
-- Do not expose arbitrary remote shell execution through the dashboard.
-
-These are design requirements and must be verified as they are implemented.
-
-## Development roadmap
-
-The intended development sequence is:
-
-1. **Engineering foundations** — requirements, architecture, data flow, control flow, and initial data planning.
-2. **Backend engineering** — Node.js, Express, REST APIs, modular structure, authentication, validation, and error handling.
-3. **Database engineering** — MongoDB data modeling, indexes, aggregation, query performance, and metric retention.
-4. **Frontend engineering** — React components, routing, API integration, forms, charts, and UI states.
-5. **Monitoring engine** — agent registration, Linux metrics, secure communication, ingestion, and storage.
-6. **Alerts and reliability** — thresholds, offline detection, retries, idempotency, logging, and tests.
-7. **Docker** — images, containers, Compose, networking, and environment configuration.
-8. **CI/CD** — GitHub Actions, automated checks, image publishing, releases, and rollback.
-9. **Kubernetes and cloud** — deployments, services, configuration, storage, probes, scaling, and AWS.
-10. **Observability and maintenance** — Prometheus, Grafana, logs, health monitoring, backups, and troubleshooting.
-
-## Engineering approach
-
-InfraPulse is developed and maintained by one person. The workflow is deliberately designed for solo development:
-
-**Understand → Design → Implement → Test → Deploy → Monitor → Improve**
-
-Key principles:
-
-- Keep the system understandable and maintainable.
-- Prefer simple solutions over premature abstractions.
-- Inspect the existing repository before making changes.
-- Keep planned features separate from verified implementation.
-- Test changes and avoid claiming success without evidence.
-- Document important architecture decisions and their trade-offs.
-- Add tools and infrastructure only when they solve a real problem.
-
-## Repository structure
-
-The repository is at its foundation stage. The following is a **proposed** organization, not the current directory tree. Add directories as their code or documentation is created.
+The repository will grow as each component is implemented. This is the intended direction, not a claim that every directory already exists.
 
 ```text
 Infra_Plus/
-├── README.md
-├── frontend/       # Proposed: React dashboard
-├── backend/        # Proposed: Express API
-├── agent/          # Proposed: Node.js monitoring agent
-└── docs/           # Proposed: architecture and engineering docs
+├── server/       # Node.js + Express backend
+├── client/       # React monitoring dashboard
+├── agent/        # Node.js monitoring agent
+├── deploy/       # Docker and deployment configuration
+├── docs/         # Architecture and engineering notes
+└── README.md
 ```
 
-## Documentation plan
+## Engineering principles
 
-The foundational engineering documentation is planned as:
+- Build a working foundation before adding complexity.
+- Keep responsibilities separated and the architecture understandable.
+- Validate incoming data and protect user and agent credentials.
+- Keep secrets and production connection strings out of version control.
+- Design for failure: network interruptions, delayed heartbeats, and unavailable dependencies.
+- Test changes and verify behavior before marking work complete.
+- Add tools and infrastructure only when they solve a demonstrated need.
 
-- `ARCHITECTURE.md` — system boundaries, components, architecture views, and design decisions.
-- `API_CONTRACTS.md` — proposed dashboard and agent API contracts.
-- `DATA_FLOW.md` — metric collection, ingestion, storage, dashboard, and alert data flows.
-- `CONTROL_FLOW.md` — request handling, authentication, validation, and failure flows.
-- `PLANNING.md` — MVP scope, requirements, roadmap, and open decisions.
-- `ENGINEERING_GUIDELINES.md` — solo-development workflow, coding standards, testing, and documentation practices.
+## Project approach
 
-These documents are planned; they are not present in the repository yet.
+InfraPulse is developed and maintained as a solo project. The workflow follows:
 
-## Current status
+**Understand → Design → Implement → Test → Deploy → Monitor → Improve**
 
-- [x] Repository initialized
-- [x] Initial project overview documented
-- [ ] Requirements and architecture finalized
-- [ ] Backend initialized
-- [ ] Database models designed
-- [ ] React dashboard initialized
-- [ ] Monitoring agent implemented
-- [ ] Metric ingestion and storage implemented
-- [ ] Availability and alert logic implemented
-- [ ] Automated tests and CI pipeline added
-- [ ] Containerized deployment configured
-- [ ] Kubernetes / cloud deployment evaluated
-
-The checklist will be updated as work is completed and verified.
-
-## Open design decisions
-
-The following decisions remain open and should be settled with documented trade-offs:
-
-- Single-account first release or multi-user SaaS from day one.
-- Linux-only monitoring initially or Linux and Windows support.
-- Metric collection interval and offline detection timeout.
-- Metric retention period and MongoDB indexing strategy.
-- Whether background processing needs a queue.
-- Final production deployment architecture.
-
-## Contributing and ownership
-
-InfraPulse is currently a solo-developed project. There is no team assignment or mandatory review process. Issues and suggestions may be useful for tracking ideas, but implementation decisions and maintenance remain with the project owner.
-
-## Learning references
-
-Use official documentation as implementation decisions are made:
-
-- [Node.js](https://nodejs.org/docs/latest/api/)
-- [Express](https://expressjs.com/)
-- [React](https://react.dev/learn)
-- [MongoDB](https://www.mongodb.com/docs/)
-- [Docker](https://docs.docker.com/)
-- [Kubernetes](https://kubernetes.io/docs/)
-- [GitHub Actions](https://docs.github.com/actions)
-- [Prometheus](https://prometheus.io/docs/)
-- [Grafana](https://grafana.com/docs/)
+The goal is not just to produce an application, but to understand how its frontend, backend, database, monitoring agent, and deployment environment work together.
 
 ---
 
-**InfraPulse is being built to understand and engineer the complete system — not merely to generate an application.**
+**InfraPulse is being built to understand and engineer the complete system—not merely to make an application run.**
